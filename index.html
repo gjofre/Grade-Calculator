@@ -245,7 +245,7 @@
     <button id="reset">Clear all</button>
     <label class="bonus-toggle" for="bonus">
       <input type="checkbox" id="bonus" checked>
-      <span>Add +0.97 survey bonus</span>
+      <span>Add +1.82 bonus points</span>
     </label>
   </div>
 
@@ -292,7 +292,7 @@
     If the final-exam score is higher than a kept midterm, it replaces that midterm's score (up to both). The final still also
     counts as its own 20% either way — replacement reuses the final's value, it is not subtracted from the final.
     Ties break by position (Midterm 1 first). Blank fields count as 0. Grades are not rounded: 89.99% is a B.
-    <br><b>Survey bonus:</b> a flat +0.97 points is added to the final weighted score for the whole class (toggle it off above if needed).
+    <br><b>Survey bonus:</b> a flat +1.82 points (+0.97 survey participation, +0.85 course evaluation participation) is added to the final weighted score for the whole class (toggle it off above if needed).
     It applies before the letter grade, so it can push a borderline score up a bracket, and the displayed score is capped at 100.
   </p>
 </div>
@@ -401,13 +401,15 @@
     const finC = fin.n*0.20; total += finC;
     rows.push({name:'Final Exam', scoreNote:fmt(fin.n), weight:'20%', contrib:finC});
 
-    // Class-wide survey bonus: flat +0.97 points added to the final weighted score
+    // Class-wide bonus: flat +0.97 (survey) and +0.85 (additional) points added to the final weighted score
     const bonusOn = document.getElementById('bonus').checked;
-    const BONUS = 0.97;
+    const BONUS_SURVEY = 0.97, BONUS_EXTRA = 0.85;
+    const BONUS = BONUS_SURVEY + BONUS_EXTRA;
     if(bonusOn){
       total += BONUS;
       rows.push({type:'head', label:'Adjustment'});
-      rows.push({name:'Survey participation bonus', scoreNote:'—', weight:'flat', contrib:BONUS, bonus:true});
+      rows.push({name:'Survey participation bonus', scoreNote:'—', weight:'flat', contrib:BONUS_SURVEY, bonus:true});
+      rows.push({name:'Course evaluation participation bonus', scoreNote:'—', weight:'flat', contrib:BONUS_EXTRA, bonus:true});
     }
 
     // Render
@@ -442,7 +444,7 @@
     if(overAny) warns.push('Values outside 0–100 were clamped.');
     if(partConverted) warns.push('Participation '+fmt(part.n)+' met the 70% threshold and was counted as 100.');
     if(emptyUa>0) warns.push(emptyUa+' midterm field'+(emptyUa>1?'s':'')+' blank, counted as 0.');
-    if(bonusOn) warns.push('+0.97 survey bonus applied to the final score.');
+    if(bonusOn) warns.push('+'+fmt(BONUS)+' bonus points applied to the final score.');
     if(bonusOn && total>100) warns.push('Score capped at 100 for display (raw '+fmt(total)+').');
     warnBox.innerHTML = warns.length ? '<span class="warn">⚠ '+warns.join('  ·  ')+'</span>' : '';
   }
